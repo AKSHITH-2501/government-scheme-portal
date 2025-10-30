@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Scheme Portal </title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+    /* Modal form field contrast fix */
+    .modal-content label {
+        color: #222;
+        font-weight: 500;
+    }
+    .modal-content input[type="text"],
+    .modal-content input[type="password"] {
+        background: #f5f5f5;
+        color: #222;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        padding: 0.5em;
+        margin-top: 0.2em;
+        margin-bottom: 0.5em;
+    }
+    .modal-content input[type="text"]:focus,
+    .modal-content input[type="password"]:focus {
+        background: #fffbe6;
+        outline: 2px solid #007bff;
+    }
+    .modal-content button.search-btn {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 0.6em 1.2em;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .modal-content button.search-btn:hover {
+        background: #0056b3;
+    }
+    .modal-content {
+        background: #fff;
+        color: #222;
+    }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-landmark"></i>
+                <h1>Government Scheme Portal</h1>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#schemes" class="nav-link">All Schemes</a></li>
+                    <li><a href="#categories" class="nav-link">Categories</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li style="float:right"><button id="loginBtn" class="nav-link" style="background:none;border:none;cursor:pointer;">Login</button></li>
+                    <li style="float:right"><button id="signupBtn" class="nav-link" style="background:none;border:none;cursor:pointer;">Sign Up</button></li>
+                    <li style="float:right;"><button id="logoutBtn" class="nav-link" style="background:none;border:none;cursor:pointer;">Logout</button></li>
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:400px;margin:auto;">
+            <span class="close" onclick="closeSignupModal()">&times;</span>
+            <h2>Sign Up</h2>
+            <form id="signupForm">
+                <div style="margin-bottom:1rem;">
+                    <label for="signupUsername">Username:</label>
+                    <input type="text" id="signupUsername" name="username" required style="width:100%;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label for="signupPassword">Password:</label>
+                    <input type="password" id="signupPassword" name="password" required style="width:100%;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label for="signupConfirmPassword">Confirm Password:</label>
+                    <input type="password" id="signupConfirmPassword" name="confirmPassword" required style="width:100%;">
+                </div>
+                <button type="submit" class="search-btn" style="width:100%;">Sign Up</button>
+                <p id="signupError" style="color:red;display:none;margin-top:1rem;"></p>
+                <p id="signupSuccess" style="color:green;display:none;margin-top:1rem;"></p>
+            </form>
+        </div>
+    </div>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h2>Find Government Schemes Easily</h2>
+                    <p>Discover central and state government schemes that you are eligible for</p>
+                    
+                    <!-- Search Bar -->
+                    <div class="search-section">
+                        <div class="search-bar">
+                            <input type="text" id="searchInput" placeholder="Search schemes by name, category, or keywords...">
+                            <button onclick="searchSchemes()" class="search-btn">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Filters -->
+                    <div class="quick-filters">
+                        <h3>Quick Filters:</h3>
+                        <div class="filter-buttons">
+                            <button class="filter-btn" onclick="filterByType('all')">All Schemes</button>
+                            <button class="filter-btn" onclick="filterByType('Central')">Central</button>
+                            <button class="filter-btn" onclick="filterByType('State')">State</button>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="categoryFilter">Category:</label>
+                            <select id="categoryFilter" onchange="filterByCategory()">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="stateFilter">State:</label>
+                            <select id="stateFilter" onchange="filterByState()">
+                                <option value="">All States</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+
+                                <!-- Featured Schemes -->
+                                <div id="featuredSchemes" class="schemes-grid"></div>
+                                </div>
+                        </div>
+                </section>
+
+                <!-- All Schemes Section (for #schemes navigation) -->
+                <section id="schemes" class="section">
+                                <div class="container">
+                                    <h2>All Schemes</h2>
+                                    <div id="addSchemeFormContainer" style="margin-bottom:1em; display:none;">
+                                        <button id="openAddSchemeModal" class="search-btn" style="margin-bottom:1em;">Add Scheme</button>
+                                    </div>
+                                    <div id="resultsCount"></div>
+                                                <div id="allSchemes" class="schemes-grid"></div>
+
+                                        <!-- Edit Scheme Modal -->
+                                        <div id="editSchemeModal" class="modal" style="display:none;">
+                                            <div class="modal-content" style="max-width:500px;margin:auto;">
+                                                <span class="close" onclick="closeEditSchemeModal()">&times;</span>
+                                                <h2>Edit Scheme</h2>
+                                                <form id="editSchemeForm">
+                                                    <input type="hidden" id="editSchemeId">
+                                                    <div style="margin-bottom:1rem;">
+                                                        <label for="editSchemeTitle">Title:</label>
+                                                        <input type="text" id="editSchemeTitle" name="title" required style="width:100%;">
+                                                    </div>
+                                                    <div style="margin-bottom:1rem;">
+                                                        <label for="editSchemeCategory">Category:</label>
+                                                        <input type="text" id="editSchemeCategory" name="category" required style="width:100%;">
+                                                    </div>
+                                                    <div style="margin-bottom:1rem;">
+                                                        <label for="editSchemeType">Type:</label>
+                                                        <select id="editSchemeType" name="type" required style="width:100%;">
+                                                            <option value="Central">Central</option>
+                                                            <option value="State">State</option>
+                                                        </select>
+                                                    </div>
+                                                    <div style="margin-bottom:1rem;">
+                                                        <label for="editSchemeState">State (if applicable):</label>
+                                                        <input type="text" id="editSchemeState" name="state" style="width:100%;">
+                                                    </div>
+                                                    <div style="margin-bottom:1rem;">
+                                                        <label for="editSchemeShortDesc">Short Description:</label>
+                                                        <textarea id="editSchemeShortDesc" name="shortDescription" required style="width:100%;"></textarea>
+                                                    </div>
+                                                    <button type="submit" class="search-btn" style="width:100%;">Update Scheme</button>
+                                                    <p id="editSchemeError" style="color:red;display:none;margin-top:1rem;"></p>
+                                                    <p id="editSchemeSuccess" style="color:green;display:none;margin-top:1rem;"></p>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <div class="pagination">
+                                        <button id="prevBtn" onclick="previousPage()">Previous</button>
+                                        <span id="pageInfo"></span>
+                                        <button id="nextBtn" onclick="nextPage()">Next</button>
+                                    </div>
+                                </div>
+
+                            <!-- Add Scheme Modal -->
+                            <div id="addSchemeModal" class="modal" style="display:none;">
+                                <div class="modal-content" style="max-width:500px;margin:auto;">
+                                    <span class="close" onclick="closeAddSchemeModal()">&times;</span>
+                                    <h2>Add New Scheme</h2>
+                                    <form id="addSchemeForm">
+                                        <div style="margin-bottom:1rem;">
+                                            <label for="schemeTitle">Title:</label>
+                                            <input type="text" id="schemeTitle" name="title" required style="width:100%;">
+                                        </div>
+                                        <div style="margin-bottom:1rem;">
+                                            <label for="schemeCategory">Category:</label>
+                                            <input type="text" id="schemeCategory" name="category" required style="width:100%;">
+                                        </div>
+                                        <div style="margin-bottom:1rem;">
+                                            <label for="schemeType">Type:</label>
+                                            <select id="schemeType" name="type" required style="width:100%;">
+                                                <option value="Central">Central</option>
+                                                <option value="State">State</option>
+                                            </select>
+                                        </div>
+                                        <div style="margin-bottom:1rem;">
+                                            <label for="schemeState">State (if applicable):</label>
+                                            <input type="text" id="schemeState" name="state" style="width:100%;">
+                                        </div>
+                                        <div style="margin-bottom:1rem;">
+                                            <label for="schemeShortDesc">Short Description:</label>
+                                            <textarea id="schemeShortDesc" name="shortDescription" required style="width:100%;"></textarea>
+                                        </div>
+                                        <button type="submit" class="search-btn" style="width:100%;">Create Scheme</button>
+                                        <p id="addSchemeError" style="color:red;display:none;margin-top:1rem;"></p>
+                                        <p id="addSchemeSuccess" style="color:green;display:none;margin-top:1rem;"></p>
+                                    </form>
+                                </div>
+                            </div>
+                </section>
+
+        <!-- Categories Section -->
+        <section id="categories" class="section">
+            <div class="container">
+                <h2>Scheme Categories</h2>
+                <div id="categoriesGrid" class="categories-grid">
+                    <!-- Categories will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="container">
+                <h2>About Government Scheme Portal</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <h3>Our Mission</h3>
+                        <p>To provide easy access to government schemes and make information about central and state government programs readily available to citizens.</p>
+                        
+                        <h3>Features</h3>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Comprehensive database of government schemes</li>
+                            <li><i class="fas fa-check"></i> Advanced search and filtering options</li>
+                            <li><i class="fas fa-check"></i> Categorized scheme listings</li>
+                            <li><i class="fas fa-check"></i> Detailed scheme information</li>
+                            <li><i class="fas fa-check"></i> Mobile-friendly interface</li>
+                        </ul>
+                        
+                        <h3>Technology Stack</h3>
+                        <p><strong>MEAN Stack:</strong> MongoDB, Express.js, Angular, Node.js</p>
+                        
+                        <h3>Project Information</h3>
+                        <p><strong>Project:</strong> Government Scheme Portal</p>
+
+                        <h3>REST API Endpoints</h3>
+                        <ul>
+                            <li><strong>GET /api/schemes</strong> – List all schemes</li>
+                            <li><strong>GET /api/schemes/:id</strong> – Get scheme details</li>
+                            <li><strong>POST /api/schemes</strong> – <em>Admin only</em> Add a new scheme</li>
+                            <li><strong>PUT /api/schemes/:id</strong> – <em>Admin only</em> Update a scheme</li>
+                            <li><strong>DELETE /api/schemes/:id</strong> – <em>Admin only</em> Delete a scheme</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width:400px;margin:auto;">
+                <span class="close" onclick="closeLoginModal()">&times;</span>
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div style="margin-bottom:1rem;">
+                        <label for="loginUsername">Username:</label>
+                        <input type="text" id="loginUsername" name="username" required style="width:100%;">
+                    </div>
+                    <div style="margin-bottom:1rem;">
+                        <label for="loginPassword">Password:</label>
+                        <input type="password" id="loginPassword" name="password" required style="width:100%;">
+                    </div>
+                    <button type="submit" class="search-btn" style="width:100%;">Login</button>
+                    <p id="loginError" style="color:red;display:none;margin-top:1rem;"></p>
+                </form>
+            </div>
+        </div>
+    <!-- Scheme Detail Modal -->
+    <div id="schemeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="schemeDetails">
+                <!-- Scheme details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Government Scheme Portal | Built with MEAN Stack</p>
+        </div>
+    </footer>
+
+        <!-- Scripts for modal and app logic -->
+        <script src="js/api.js"></script>
+        <script src="js/app.js"></script>
+        <script>
+            // Modal logic for login/signup
+            function showLoginModal() {
+                document.getElementById('loginModal').style.display = 'block';
+            }
+            function closeLoginModal() {
+                document.getElementById('loginModal').style.display = 'none';
+            }
+            function showSignupModal() {
+                document.getElementById('signupModal').style.display = 'block';
+            }
+            function closeSignupModal() {
+                document.getElementById('signupModal').style.display = 'none';
+            }
+            // Add Scheme modal logic
+            function showAddSchemeModal() {
+                document.getElementById('addSchemeModal').style.display = 'block';
+            }
+            function closeAddSchemeModal() {
+                document.getElementById('addSchemeModal').style.display = 'none';
+            }
+            document.addEventListener('DOMContentLoaded', function() {
+                                // Edit Scheme form handler
+                                var editSchemeForm = document.getElementById('editSchemeForm');
+                                if (editSchemeForm) {
+                                    editSchemeForm.onsubmit = async function(e) {
+                                        e.preventDefault();
+                                        const id = document.getElementById('editSchemeId').value;
+                                        const title = document.getElementById('editSchemeTitle').value.trim();
+                                        const category = document.getElementById('editSchemeCategory').value.trim();
+                                        const type = document.getElementById('editSchemeType').value;
+                                        const state = document.getElementById('editSchemeState').value.trim();
+                                        const shortDescription = document.getElementById('editSchemeShortDesc').value.trim();
+                                        const errorElem = document.getElementById('editSchemeError');
+                                        const successElem = document.getElementById('editSchemeSuccess');
+                                        errorElem.style.display = 'none';
+                                        errorElem.textContent = '';
+                                        successElem.style.display = 'none';
+                                        successElem.textContent = '';
+                                        try {
+                                            const token = localStorage.getItem('token');
+                                            const res = await fetch(`http://localhost:3000/api/schemes/${id}`, {
+                                                method: 'PUT',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+                                                },
+                                                body: JSON.stringify({ title, category, type, state, shortDescription })
+                                            });
+                                            const data = await res.json();
+                                            if (!res.ok || !data.success) {
+                                                errorElem.textContent = data.message || 'Failed to update scheme';
+                                                errorElem.style.display = 'block';
+                                                return;
+                                            }
+                                            successElem.textContent = 'Scheme updated successfully!';
+                                            successElem.style.display = 'block';
+                                            editSchemeForm.reset();
+                                            closeEditSchemeModal();
+                                            if (typeof loadAllSchemes === 'function') loadAllSchemes(window.currentPage || 1);
+                                        } catch (err) {
+                                            errorElem.textContent = 'Network error';
+                                            errorElem.style.display = 'block';
+                                        }
+                                    };
+                                }
+                document.getElementById('loginBtn').onclick = showLoginModal;
+                document.getElementById('signupBtn').onclick = showSignupModal;
+                var addBtn = document.getElementById('openAddSchemeModal');
+                if (addBtn) addBtn.onclick = showAddSchemeModal;
+                // Close add scheme modal when clicking outside
+                window.onclick = function(event) {
+                    if (event.target === document.getElementById('loginModal')) closeLoginModal();
+                    if (event.target === document.getElementById('signupModal')) closeSignupModal();
+                    if (event.target === document.getElementById('addSchemeModal')) closeAddSchemeModal();
+                };
+                // Optional: close modal when clicking outside
+                window.onclick = function(event) {
+                    if (event.target === document.getElementById('loginModal')) closeLoginModal();
+                    if (event.target === document.getElementById('signupModal')) closeSignupModal();
+                };
+
+                // Show/hide login, signup, logout, and add scheme buttons based on login state
+                function updateAuthButtons() {
+                    const token = localStorage.getItem('token');
+                    const loginBtn = document.getElementById('loginBtn');
+                    const signupBtn = document.getElementById('signupBtn');
+                    const logoutBtn = document.getElementById('logoutBtn');
+                    const addSchemeFormContainer = document.getElementById('addSchemeFormContainer');
+                    let valid = false;
+                    let isAdmin = false;
+                    if (token) {
+                        try {
+                            const payload = JSON.parse(atob(token.split('.')[1]));
+                            // Check for role and expiration (exp in seconds)
+                            if (payload.role && (typeof payload.exp === 'undefined' || payload.exp * 1000 > Date.now())) {
+                                valid = true;
+                                if (payload.role === 'admin') isAdmin = true;
+                            }
+                        } catch (e) { valid = false; }
+                    }
+                    if (valid) {
+                        loginBtn.style.display = 'none';
+                        signupBtn.style.display = 'none';
+                        logoutBtn.style.display = '';
+                    } else {
+                        loginBtn.style.display = '';
+                        signupBtn.style.display = '';
+                        logoutBtn.style.display = 'none';
+                        // Remove invalid token if present
+                        if (token) localStorage.removeItem('token');
+                    }
+                    // Show add scheme button only for admin
+                    if (addSchemeFormContainer) {
+                        addSchemeFormContainer.style.display = isAdmin ? '' : 'none';
+                    }
+                    // Always re-render schemes list to update delete button visibility
+                    if (typeof loadAllSchemes === 'function') {
+                        loadAllSchemes(window.currentPage || 1);
+                    }
+                }
+                updateAuthButtons();
+                                // Add Scheme form handler
+                                var addSchemeForm = document.getElementById('addSchemeForm');
+                                if (addSchemeForm) {
+                                    addSchemeForm.onsubmit = async function(e) {
+                                        e.preventDefault();
+                                        const title = document.getElementById('schemeTitle').value.trim();
+                                        const category = document.getElementById('schemeCategory').value.trim();
+                                        const type = document.getElementById('schemeType').value;
+                                        const state = document.getElementById('schemeState').value.trim();
+                                        const shortDescription = document.getElementById('schemeShortDesc').value.trim();
+                                        const errorElem = document.getElementById('addSchemeError');
+                                        const successElem = document.getElementById('addSchemeSuccess');
+                                        errorElem.style.display = 'none';
+                                        errorElem.textContent = '';
+                                        successElem.style.display = 'none';
+                                        successElem.textContent = '';
+                                        try {
+                                            const token = localStorage.getItem('token');
+                                            const res = await fetch('http://localhost:3000/api/schemes', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+                                                },
+                                                body: JSON.stringify({ title, category, type, state, shortDescription })
+                                            });
+                                            const data = await res.json();
+                                            if (!res.ok || !data.success) {
+                                                errorElem.textContent = data.message || 'Failed to add scheme';
+                                                errorElem.style.display = 'block';
+                                                return;
+                                            }
+                                            successElem.textContent = 'Scheme added successfully!';
+                                            successElem.style.display = 'block';
+                                            addSchemeForm.reset();
+                                            closeAddSchemeModal();
+                                            if (typeof loadAllSchemes === 'function') loadAllSchemes(1);
+                                        } catch (err) {
+                                            errorElem.textContent = 'Network error';
+                                            errorElem.style.display = 'block';
+                                        }
+                                    };
+                                }
+
+                                // Logout handler
+                                document.getElementById('logoutBtn').onclick = function() {
+                                    localStorage.removeItem('token');
+                                    location.reload();
+                                };
+
+                                // Login form handler
+                                document.getElementById('loginForm').onsubmit = async function(e) {
+                                    e.preventDefault();
+                                    const username = document.getElementById('loginUsername').value.trim();
+                                    const password = document.getElementById('loginPassword').value;
+                                    const errorElem = document.getElementById('loginError');
+                                    errorElem.style.display = 'none';
+                                    errorElem.textContent = '';
+                                    try {
+                                        const res = await fetch('http://localhost:3000/api/login', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ username, password })
+                                        });
+                                        const data = await res.json();
+                                        if (!res.ok || !data.success) {
+                                            errorElem.textContent = data.message || 'Login failed';
+                                            errorElem.style.display = 'block';
+                                            return;
+                                        }
+                                        // Store token and close modal
+                                        localStorage.setItem('token', data.token);
+                                        closeLoginModal();
+                                                updateAuthButtons();
+                                        location.reload();
+                                    } catch (err) {
+                                        errorElem.textContent = 'Network error';
+                                        errorElem.style.display = 'block';
+                                    }
+                                };
+            });
+        </script>
+
+</body>
+</html>
